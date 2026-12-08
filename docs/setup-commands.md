@@ -678,6 +678,29 @@ Check that the top-right corner of the notebook shows **Python (HRFlow AI)**. If
 
 > The notebook was created with an empty first cell. Commit it once it has content.
 
+#### Creating it in VS Code instead
+
+1. Press **Cmd+Shift+P** → **Create: New Jupyter Notebook**.
+2. Click **Select Kernel** (top right) → **Jupyter Kernel** → **Python (HRFlow AI)**.
+3. Save with **Cmd+S** into the `notebooks/` folder as `01_python_environment.ipynb`.
+
+#### Pitfall: notebook created in the wrong folder
+
+```zsh
+find . -name "*.ipynb" -not -path "./.venv/*" -not -path "*/.ipynb_checkpoints/*" -exec ls -la {} \;
+```
+
+**What:** Lists every notebook in the project (skipping `.venv` and Jupyter's autosave folders) with its size and location.
+**Why:** In VS Code, **New File** creates the file inside whichever folder is selected in the Explorer. Here, `01_python_environment.ipynb` was accidentally created inside `.vscode/`, which should only hold editor settings, and it was **0 bytes**. An empty `.ipynb` file isn't a valid notebook (a real one contains JSON with its cells and kernel), so it can show up blank or with an error.
+
+**Fix:** delete the misplaced empty file and use the one in `notebooks/`:
+
+```zsh
+rm .vscode/01_python_environment.ipynb
+```
+
+To avoid it, click the `notebooks/` folder in the Explorer before creating a file, or use **Create: New Jupyter Notebook** and choose the folder when saving.
+
 ---
 
 ## Quick start on a new machine
