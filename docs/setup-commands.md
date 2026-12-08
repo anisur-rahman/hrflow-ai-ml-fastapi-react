@@ -19,6 +19,8 @@ A record of every command used to set up this project, in order, with an explana
 13. [Commit and publish to GitHub](#13-commit-and-publish-to-github)
 14. [Configure VS Code](#14-configure-vs-code)
 15. [Write and run the first Python program](#15-write-and-run-the-first-python-program)
+16. [Add a Ruff lint workflow (GitHub Actions)](#16-add-a-ruff-lint-workflow-github-actions)
+17. [Set up JupyterLab](#17-set-up-jupyterlab)
 - [Quick start on a new machine](#quick-start-on-a-new-machine)
 
 ---
@@ -518,6 +520,137 @@ The last result has two extra lines that are normal:
 - **`Name: salary, dtype: float64`** is the summary pandas prints under a single column of results (a *Series*). It says the column is `salary` and the values are decimal numbers.
 
 To hide both, print `df.groupby("department")["salary"].mean().to_string(header=False)` instead.
+
+---
+
+## 16. Add a Ruff lint workflow (GitHub Actions)
+
+### Check the current Actions setup
+
+```zsh
+gh workflow list --all
+gh run list --limit 5
+gh api repos/anisur-rahman/hrflow-ai-ml-fastapi-react/actions/permissions
+```
+
+**What:** Lists the repository's workflows, its recent workflow runs, and whether Actions is enabled.
+**Why:** While a repository has no workflows, GitHub's **Actions** tab redirects to a "Choose a workflow" template page (`/actions/new`). These commands confirmed that Actions was enabled and simply had no workflows yet. The page goes away once a workflow file is pushed.
+
+### Run Ruff locally first
+
+```zsh
+uv run ruff check .
+```
+
+**What:** Lints every Python file in the project.
+**Why:** Confirms the code passes before the same check runs on GitHub, so the first run doesn't fail on existing code.
+
+### Create the workflow
+
+Create `.github/workflows/lint.yml`:
+
+```yaml
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    name: Ruff
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Run Ruff
+        run: uv run --locked ruff check .
+```
+
+| Part | Why |
+|---|---|
+| `on: push` to `main`, `pull_request` | Runs the check on every push to `main` and on every pull request |
+| `permissions: contents: read` | Gives the workflow only read access to the repository (least privilege) |
+| `actions/checkout@v7` | Downloads the repository's code onto the GitHub runner |
+| `astral-sh/setup-uv@v10.4.2` | Installs uv; `enable-cache` reuses downloaded packages between runs to make them faster |
+| `uv run --locked ruff check .` | Runs the Ruff version locked in `uv.lock`, the same one used locally. `--locked` fails the run if `uv.lock` is out of date with `pyproject.toml` |
+
+The `.github/workflows/.gitkeep` placeholder was deleted, since the folder now has a real file.
+
+> **Note:** `astral-sh/setup-uv` only publishes exact version tags (like `v10.4.2`), not short major tags like `v10`. The first push used `@v10` and failed with *"Unable to resolve action `astral-sh/setup-uv@v10`"*. `actions/checkout` does publish `v7`.
+
+**Why only lint for now:** `ruff format --check` isn't included because `main.py` isn't in Ruff's format style yet, and Pytest isn't included because there are no tests yet (Pytest fails when it finds no tests). Both can be added later; the full CI/CD pipeline is planned for Week 9.
+
+### Push and watch the run
+
+```zsh
+git add .github/workflows/lint.yml
+git commit -m "Add Ruff lint workflow"
+git push
+
+gh run list --limit 1     # find the new run's ID
+gh run watch <run-id>     # follow it live until it finishes
+gh run view <run-id>      # see the result, or add --log-failed to see why it failed
+```
+
+**Why:** Confirms the workflow actually passes on GitHub. A successful run shows `✓ Ruff` and *All checks passed!* in the log.
+
+---
+
+## 17. Set up JupyterLab
+
+JupyterLab is an interactive environment where data scientists and ML engineers explore datasets, experiment with algorithms and visualize results.
+
+### Check existing kernels
+
+```zsh
+uv run jupyter kernelspec list
+```
+
+**What:** Lists every Jupyter kernel installed on the machine and where each one is registered.
+**Why:** Checks that no kernel named `hrflow-ai` already exists before registering one, so nothing gets overwritten.
+
+### Register the project kernel
+
+```zsh
+uv run python -m ipykernel install \
+  --user \
+  --name hrflow-ai \
+  --display-name "Python (HRFlow AI)"
+```
+
+**What:** Registers the project's `.venv` Python as a Jupyter **kernel**, the engine that runs notebook code.
+
+| Option | Why |
+|---|---|
+| `uv run python -m ipykernel install` | Runs `ipykernel` from the project's `.venv`, so the kernel points to `.venv/bin/python3` |
+| `--user` | Registers the kernel in your user folder (`~/Library/Jupyter/kernels/hrflow-ai/`), so every Jupyter on the Mac can see it, including Conda's and VS Code's |
+| `--name hrflow-ai` | The kernel's internal ID (also its folder name) |
+| `--display-name "Python (HRFlow AI)"` | The name shown in Jupyter's and VS Code's kernel pickers |
+
+**Why:** Without this, notebooks might run in Conda's Python 3.13, which doesn't have the project's packages. With it, any notebook that selects **Python (HRFlow AI)** uses the project's Python 3.12 and its libraries (NumPy, pandas, and so on), no matter which Jupyter opens it.
+
+To check it, run `uv run jupyter kernelspec list` again. `hrflow-ai` should appear in the list.
+
+### Start JupyterLab
+
+```zsh
+uv run jupyter lab
+```
+
+**What:** Starts the JupyterLab server and opens it in the browser. It keeps running until you stop it with **Ctrl+C** in the terminal.
+**Why:** This is where the project's exploration notebooks (in `notebooks/`) are written. When creating a notebook, select the **Python (HRFlow AI)** kernel.
 
 ---
 
