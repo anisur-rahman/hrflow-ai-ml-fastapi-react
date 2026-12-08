@@ -2,6 +2,23 @@
 
 A record of every command used to set up this project, in order, with an explanation of **why** each one was run. Use it to understand the setup or to recreate it on another machine.
 
+**Contents:** [← Back to README](../README.md)
+
+1. [Install Python](#1-install-python)
+2. [Create the uv project](#2-create-the-uv-project)
+3. [Pin the Python version](#3-pin-the-python-version)
+4. [Create the virtual environment](#4-create-the-virtual-environment)
+5. [Activate the virtual environment](#5-activate-the-virtual-environment)
+6. [Check which Python is being used](#6-check-which-python-is-being-used)
+7. [Create the monorepo folder structure](#7-create-the-monorepo-folder-structure)
+8. [Make the Python folders importable packages](#8-make-the-python-folders-importable-packages)
+9. [Keep empty folders in Git](#9-keep-empty-folders-in-git)
+10. [Install the core data science and ML libraries](#10-install-the-core-data-science-and-ml-libraries)
+11. [Install development tools](#11-install-development-tools)
+12. [Sync the environment](#12-sync-the-environment)
+13. [Commit and publish to GitHub](#13-commit-and-publish-to-github)
+- [Quick start on a new machine](#quick-start-on-a-new-machine)
+
 ---
 
 ## 1. Install Python

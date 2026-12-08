@@ -7,6 +7,27 @@
 **Architecture:** React.js + FastAPI + AI/ML + AWS  
 **Development Environment:** macOS, Apple Silicon, VS Code
 
+**Quick links:** [Overview](#1-project-overview) · [Modules](#4-aiml-business-modules) · [Architecture](#6-system-architecture) · [Tech Stack](#7-complete-technology-stack) · [Structure](#8-project-structure) · [API](#9-planned-rest-api-endpoints) · [Roadmap](#10-three-month-development-roadmap) · [Setup Guide](docs/setup-commands.md)
+
+## Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Business Problem](#2-business-problem)
+3. [Project Objectives](#3-project-objectives)
+4. [AI/ML Business Modules](#4-aiml-business-modules)
+5. [Additional Platform Features](#5-additional-platform-features)
+6. [System Architecture](#6-system-architecture)
+7. [Complete Technology Stack](#7-complete-technology-stack)
+8. [Project Structure](#8-project-structure)
+9. [Planned REST API Endpoints](#9-planned-rest-api-endpoints)
+10. [Three-Month Development Roadmap](#10-three-month-development-roadmap)
+11. [Machine Learning Lifecycle](#11-machine-learning-lifecycle)
+12. [Security and Responsible AI](#12-security-and-responsible-ai)
+13. [Expected Project Deliverables](#13-expected-project-deliverables)
+14. [Learning Objectives](#14-learning-objectives)
+15. [Project Status](#15-project-status)
+16. [Author](#16-author)
+
 ## 1. Project Overview
 
 HRFlow AI is an enterprise-inspired, AI-powered workforce analytics platform designed to demonstrate how artificial intelligence, machine learning, deep learning, and MLOps can support workforce planning and business intelligence.
