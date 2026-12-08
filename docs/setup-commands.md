@@ -17,6 +17,7 @@ A record of every command used to set up this project, in order, with an explana
 11. [Install development tools](#11-install-development-tools)
 12. [Sync the environment](#12-sync-the-environment)
 13. [Commit and publish to GitHub](#13-commit-and-publish-to-github)
+14. [Configure VS Code](#14-configure-vs-code)
 - [Quick start on a new machine](#quick-start-on-a-new-machine)
 
 ---
@@ -269,6 +270,68 @@ git push
 ```
 
 `main` tracks `origin/main`, so a plain `git push` is enough.
+
+### Add repository topics
+
+```zsh
+gh repo edit anisur-rahman/hrflow-ai-ml-fastapi-react \
+  --add-topic artificial-intelligence --add-topic machine-learning \
+  --add-topic deep-learning --add-topic mlops --add-topic ai-engineering \
+  --add-topic python --add-topic fastapi --add-topic react \
+  --add-topic typescript --add-topic scikit-learn --add-topic pytorch \
+  --add-topic huggingface --add-topic mlflow --add-topic dvc \
+  --add-topic docker --add-topic terraform --add-topic aws \
+  --add-topic github-actions --add-topic explainable-ai \
+  --add-topic workforce-analytics
+```
+
+**What:** Adds topic tags, shown in the repository's *About* panel on GitHub.
+**Why:** Topics make the repository discoverable in GitHub search and topic pages, which helps recruiters and other developers find it. GitHub allows at most 20 topics, so this list is full. Topics are a repository setting, not a file, so nothing needs committing.
+
+---
+
+## 14. Configure VS Code
+
+### Check which extensions are already installed
+
+```zsh
+code --list-extensions --show-versions
+```
+
+**What:** Lists every installed VS Code extension with its version.
+**Why:** Check before installing, so you don't reinstall what's already there. (The `code` command comes from VS Code: Cmd+Shift+P → *Shell Command: Install 'code' command in PATH*.)
+
+### Install the extensions
+
+```zsh
+code --install-extension ms-python.python
+code --install-extension ms-python.vscode-pylance
+code --install-extension ms-toolsai.jupyter
+code --install-extension charliermarsh.ruff
+code --install-extension ms-azuretools.vscode-docker
+code --install-extension eamodio.gitlens
+code --install-extension dbaeumer.vscode-eslint
+code --install-extension esbenp.prettier-vscode
+```
+
+| Extension | Why it's needed |
+|---|---|
+| `ms-python.python` | Core Python support: run, debug, and select the project interpreter |
+| `ms-python.vscode-pylance` | Fast autocomplete, type checking, and go-to-definition for Python |
+| `ms-toolsai.jupyter` | Run Jupyter notebooks (`notebooks/`) directly inside VS Code |
+| `charliermarsh.ruff` | Shows Ruff lint errors as you type and formats Python on save |
+| `ms-azuretools.vscode-docker` | Manage Dockerfiles, images, and containers (Month 3) |
+| `eamodio.gitlens` | See who changed each line and when, and browse Git history in the editor |
+| `dbaeumer.vscode-eslint` | Lint the React/TypeScript frontend |
+| `esbenp.prettier-vscode` | Format frontend code (TypeScript, CSS, JSON, Markdown) consistently |
+
+Installing an extension that's already installed does nothing. To update one to the latest version, add `--force`.
+
+### Select the project's Python interpreter
+
+In VS Code: **Cmd+Shift+P → Python: Select Interpreter → `.venv/bin/python`** (Python 3.12.12).
+
+**Why:** Otherwise VS Code may use Conda's Python 3.13, which doesn't have the project's packages, so imports show as errors and notebooks run in the wrong environment. Choosing `.venv` also means new VS Code terminals activate it automatically.
 
 ---
 
