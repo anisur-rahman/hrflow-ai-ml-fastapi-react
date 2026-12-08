@@ -370,6 +370,18 @@ Then create `.vscode/settings.json`:
 
 **Why a workspace file:** Settings in `.vscode/settings.json` apply only to this project and are committed to Git, so anyone who opens the repository in VS Code gets the same setup.
 
+#### Why is this needed if the interpreter was already selected?
+
+It isn't strictly required: selecting the interpreter (above) is enough to make VS Code use the right Python on one machine. The settings file adds three things that selecting the interpreter can't:
+
+1. **It saves the choice in the project.** *Python: Select Interpreter* stores the choice in VS Code's own hidden storage on your machine, not in the project. It's lost if you clone the repository somewhere else, use another computer, or someone else opens the project. `python.defaultInterpreterPath` puts the choice in a committed file, so it's automatic everywhere.
+2. **It sets up formatting.** Installing the Ruff extension doesn't make it format your code. `editor.formatOnSave` formats each file when you save it, and `"[python]": { "editor.defaultFormatter": "charliermarsh.ruff" }` makes Ruff the Python formatter (otherwise VS Code may ask which formatter to use, or use a different one). This matters later because Ruff will also run in GitHub Actions: if the editor formats with the same tool, code passes that check before it's pushed.
+3. **It hides clutter.** `files.exclude` hides the `__pycache__` and `.pytest_cache` folders that Python and Pytest create everywhere. They are only hidden in VS Code's file explorer and still exist on disk; `.gitignore` is what keeps them out of Git.
+
+Two of the settings don't do much on their own: `python.terminal.activateEnvironment: true` is already VS Code's default, and the Python extension usually detects a `.venv` folder in the project by itself. They're included to make the setup explicit rather than depending on defaults.
+
+**In short:** selecting the interpreter is a one-time click that only applies on your machine. The settings file is the shared version for every machine, and it also turns on format-on-save with Ruff.
+
 ---
 
 ## Quick start on a new machine
