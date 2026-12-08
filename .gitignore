@@ -1,16 +1,36 @@
-# Python-generated files
+# Python
+.venv/
 __pycache__/
 *.py[oc]
+.pytest_cache/
+.ruff_cache/
 build/
-dist/
 wheels/
 *.egg-info
 
-# Virtual environments
-.venv
-
-# macOS
-.DS_Store
+# Environment variables
+.env
+.env.*
+!.env.example
 
 # Jupyter
 .ipynb_checkpoints/
+
+# React
+node_modules/
+dist/
+
+# Machine learning
+*.joblib
+*.pkl
+*.safetensors
+mlruns/
+.dvc/cache/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# macOS
+.DS_Store

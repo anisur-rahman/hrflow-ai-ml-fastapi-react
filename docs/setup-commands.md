@@ -21,6 +21,7 @@ A record of every command used to set up this project, in order, with an explana
 15. [Write and run the first Python program](#15-write-and-run-the-first-python-program)
 16. [Add a Ruff lint workflow (GitHub Actions)](#16-add-a-ruff-lint-workflow-github-actions)
 17. [Set up JupyterLab](#17-set-up-jupyterlab)
+18. [Update .gitignore](#18-update-gitignore)
 - [Quick start on a new machine](#quick-start-on-a-new-machine)
 
 ---
@@ -700,6 +701,78 @@ rm .vscode/01_python_environment.ipynb
 ```
 
 To avoid it, click the `notebooks/` folder in the Explorer before creating a file, or use **Create: New Jupyter Notebook** and choose the folder when saving.
+
+---
+
+## 18. Update .gitignore
+
+`.gitignore` was expanded to cover every part of the stack. The entries `uv init` generated (`build/`, `wheels/`, `*.egg-info`) were kept.
+
+```gitignore
+# Python
+.venv/
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.ruff_cache/
+build/
+wheels/
+*.egg-info
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# React
+node_modules/
+dist/
+
+# Machine learning
+*.joblib
+*.pkl
+*.safetensors
+mlruns/
+.dvc/cache/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# macOS
+.DS_Store
+```
+
+| Section | What's ignored | Why |
+|---|---|---|
+| Python | `.venv/`, `__pycache__/`, `*.pyc`/`*.pyo`, `.pytest_cache/`, `.ruff_cache/`, build output | Generated automatically and different on every machine; `uv sync` recreates `.venv` |
+| Environment variables | `.env`, `.env.*` | Hold secrets (API keys, AWS credentials) that must **never** be committed |
+| | `!.env.example` | The `!` re-includes this file: a template listing the variable names with no real values, so others know what to set |
+| Jupyter | `.ipynb_checkpoints/` | Jupyter's autosave copies |
+| React | `node_modules/`, `dist/` | Installed npm packages (very large; `npm install` recreates them) and the production build |
+| Machine learning | `*.joblib`, `*.pkl`, `*.safetensors` | Trained model files: large binaries that Git handles badly. They'll be versioned with **DVC** and stored in **S3** |
+| | `mlruns/` | MLflow's local experiment-tracking data |
+| | `.dvc/cache/` | DVC's local copy of data and model files |
+| Terraform | `.terraform/` | Downloaded provider plugins |
+| | `*.tfstate`, `*.tfstate.*` | Terraform state, which can contain secrets and resource IDs. It will be stored remotely (S3) instead |
+| macOS | `.DS_Store` | Finder's hidden folder-view files |
+
+### Verify it
+
+```zsh
+git ls-files -ci --exclude-standard
+git check-ignore -v .venv .env .env.example models/x.joblib
+```
+
+**What:**
+- `git ls-files -ci --exclude-standard` lists files that are **already committed** but now match an ignore rule. `.gitignore` only affects untracked files, so a match here would still be in Git and need `git rm --cached <file>`. It printed nothing.
+- `git check-ignore -v` shows which `.gitignore` line matches each path. `.env.example` matches the `!.env.example` line, which means it is **not** ignored. The others are ignored.
+
+**Why:** Confirms the rules work as intended before committing.
 
 ---
 
