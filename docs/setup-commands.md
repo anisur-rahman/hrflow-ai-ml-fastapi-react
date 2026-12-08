@@ -1,0 +1,266 @@
+# Project Setup Commands
+
+A record of every command used to set up this project, in order, with an explanation of **why** each one was run. Use it to understand the setup or to recreate it on another machine.
+
+---
+
+## 1. Install Python
+
+```zsh
+uv python install 3.12
+```
+
+**What:** Downloads and installs Python 3.12 (3.12.12 at the time) using `uv`.
+**Why:** `uv` manages Python versions itself, so the project doesn't depend on whatever Python happens to be on the system (macOS Python, Homebrew, or Conda). Python 3.12 is chosen because it is mature and well supported by the ML libraries this project uses (PyTorch, Hugging Face, MLflow, etc.).
+
+---
+
+## 2. Create the uv project
+
+```zsh
+uv init --python 3.12
+```
+
+**What:** Turns the current folder into a uv project. It created:
+
+| File | Purpose |
+|---|---|
+| `pyproject.toml` | Project name, version, Python requirement and dependency list |
+| `.python-version` | Tells uv which Python version this folder uses |
+| `main.py` | A starter script |
+| `README.md` | Project documentation |
+| `.gitignore` | Files Git should ignore (e.g. `.venv`, `__pycache__`) |
+| `.git/` | A new Git repository |
+
+**Why:** `pyproject.toml` is the modern, standard way to describe a Python project and its dependencies, replacing `requirements.txt` + `setup.py`.
+
+---
+
+## 3. Pin the Python version
+
+```zsh
+uv python pin 3.12
+```
+
+**What:** Writes `3.12` into `.python-version`.
+**Why:** Guarantees everyone (and every CI machine) uses the same Python version for this project. `uv init --python 3.12` had already done this, so this step just confirmed it.
+
+---
+
+## 4. Create the virtual environment
+
+```zsh
+uv venv
+```
+
+**What:** Creates a `.venv/` folder containing an isolated Python 3.12 environment.
+**Why:** Keeps this project's packages separate from other projects and from the system/Conda Python, so versions never conflict. `.venv` is listed in `.gitignore` and is never committed — anyone can recreate it with `uv sync`.
+
+---
+
+## 5. Activate the virtual environment
+
+```zsh
+source .venv/bin/activate
+```
+
+**What:** Puts `.venv/bin` at the front of your `PATH` in the current terminal, so `python` and `pip` point to the project's environment. The prompt shows `(hrflow-ai-ml-fastapi-react)` when active. Run `deactivate` to leave.
+**Why:** Lets you type plain `python ...`, `pytest`, `jupyter lab`, etc.
+
+> **Tip:** Activation is optional with uv. `uv run <command>` (e.g. `uv run python main.py`, `uv run pytest`) always uses `.venv` automatically, even without activating.
+
+---
+
+## 6. Check which Python is being used
+
+```zsh
+python --version
+which python
+```
+
+**What:** Shows the Python version and the path of the `python` executable currently on your `PATH`.
+**Why:** To verify the venv is active. Expected when active:
+
+```text
+Python 3.12.12
+/Users/<you>/codebase/hrflow-ai-ml-fastapi-react/.venv/bin/python
+```
+
+If it shows `/opt/miniconda3/bin/python` (Python 3.13), the venv is **not** active — Conda's `(base)` environment is being used instead. Run `source .venv/bin/activate` from the project folder. If the prompt changes but the path doesn't, run `rehash` (zsh caches command locations).
+
+### Optional: stop Conda auto-activating
+
+```zsh
+conda config --set auto_activate_base false
+```
+
+**Why:** Conda activates its `(base)` environment in every new terminal, which can hide the project's Python. This turns that off (takes effect in new terminals). Conda still works with `conda activate` when needed.
+
+---
+
+## 7. Create the monorepo folder structure
+
+```zsh
+mkdir -p frontend
+
+mkdir -p backend/app/api/v1
+mkdir -p backend/app/core
+mkdir -p backend/app/schemas
+mkdir -p backend/app/services
+mkdir -p backend/app/inference
+mkdir -p backend/tests
+
+mkdir -p machine_learning/training
+mkdir -p machine_learning/preprocessing
+mkdir -p machine_learning/evaluation
+mkdir -p machine_learning/pipelines
+
+mkdir -p deep_learning/sentiment
+mkdir -p deep_learning/resume
+mkdir -p deep_learning/recommendation
+
+mkdir -p data/raw
+mkdir -p data/processed
+mkdir -p data/synthetic
+
+mkdir -p models
+mkdir -p notebooks
+mkdir -p scripts
+
+mkdir -p mlops/mlflow
+mkdir -p mlops/monitoring
+mkdir -p mlops/prometheus
+mkdir -p mlops/grafana
+
+mkdir -p infrastructure/terraform
+
+mkdir -p .github/workflows
+
+mkdir -p docs
+```
+
+**What:** Creates every folder of the project. `-p` creates parent folders as needed and doesn't error if a folder already exists.
+**Why:** The project is a **monorepo** — frontend, backend, ML code, MLOps and infrastructure all live in one repository, which keeps versions in sync and makes the whole system easy to navigate. See the *Project Structure* section of the [README](../README.md#8-project-structure) for what each folder is for.
+
+---
+
+## 8. Make the Python folders importable packages
+
+```zsh
+find backend machine_learning deep_learning \
+  -type d -exec touch {}/__init__.py \;
+```
+
+**What:** Finds every folder (`-type d`) under `backend`, `machine_learning` and `deep_learning` and creates an empty `__init__.py` in each (`touch` creates an empty file).
+**Why:** An `__init__.py` marks a folder as a Python **package**, so code can be imported with dotted paths like `from backend.app.services import ...` and tools such as Pytest find modules reliably.
+
+---
+
+## 9. Keep empty folders in Git
+
+```zsh
+find frontend data models notebooks scripts mlops \
+  infrastructure docs .github \
+  -type d -empty -exec touch {}/.gitkeep \;
+```
+
+**What:** Finds every **empty** folder (`-empty`) in the non-Python parts of the project and creates an empty `.gitkeep` file in it.
+**Why:** Git tracks files, not folders, so empty folders would disappear from the repository. `.gitkeep` is just a naming convention for a placeholder file; it can be deleted once the folder has real files.
+
+---
+
+## 10. Install the core data science and ML libraries
+
+```zsh
+uv add numpy pandas
+uv add matplotlib seaborn
+uv add scikit-learn joblib
+```
+
+**What:** Installs the packages into `.venv`, adds them to `dependencies` in `pyproject.toml`, and records exact versions in `uv.lock`.
+
+| Package | Why it's needed |
+|---|---|
+| `numpy` | Fast numerical arrays — the foundation of almost all Python ML |
+| `pandas` | Tabular data (DataFrames): loading, cleaning and transforming CSV data |
+| `matplotlib` | Core plotting library for charts and figures |
+| `seaborn` | Statistical visualizations built on matplotlib, great for EDA |
+| `scikit-learn` | Classical ML: regression, classification, clustering, preprocessing, metrics |
+| `joblib` | Saving and loading trained models to/from disk (`.joblib` files) |
+
+**Why `uv add` instead of `pip install`:** `uv add` installs **and** records the dependency in `pyproject.toml` and `uv.lock`, so the environment can be reproduced exactly. It is also much faster than pip.
+
+PyTorch, Hugging Face, MLflow and DVC are deliberately **not** installed yet — they are added when the roadmap reaches those topics, keeping the environment small until they're needed.
+
+---
+
+## 11. Install development tools
+
+```zsh
+uv add --dev jupyterlab ipykernel pytest ruff
+```
+
+**What:** Installs tools into a separate `dev` dependency group in `pyproject.toml`.
+
+| Package | Why it's needed |
+|---|---|
+| `jupyterlab` | Notebook environment for exploration and experiments (`uv run jupyter lab`) |
+| `ipykernel` | Lets Jupyter (and VS Code notebooks) run code using this project's `.venv` |
+| `pytest` | Test runner for unit and integration tests (`uv run pytest`) |
+| `ruff` | Very fast linter and formatter (`uv run ruff check .`, `uv run ruff format .`) |
+
+**Why `--dev`:** These are needed for development only, not to run the application in production. Keeping them separate means production Docker images stay smaller (`uv sync --no-dev`).
+
+---
+
+## 12. Sync the environment
+
+```zsh
+uv sync
+```
+
+**What:** Makes `.venv` exactly match `uv.lock` — installs anything missing and removes anything not listed.
+**Why:** Run this after cloning the repo, after pulling changes that modified `pyproject.toml`/`uv.lock`, or whenever the environment seems out of date. Right after `uv add` it reports nothing to do, because `uv add` already synced.
+
+---
+
+## 13. Commit and publish to GitHub
+
+```zsh
+git add -A
+git commit -m "Initial project setup: uv Python 3.12 environment, monorepo structure, core ML dependencies, README"
+```
+
+**What:** Stages every new/changed file (`-A`) and saves a snapshot (commit) in the local Git history.
+**Why:** Commits record the project's history so changes can be reviewed and undone. `.venv/` is excluded by `.gitignore`; `.DS_Store` (macOS) and `.ipynb_checkpoints/` (Jupyter autosaves) were also added to `.gitignore`.
+
+```zsh
+gh repo create anisur-rahman/hrflow-ai-ml-fastapi-react --public \
+  --description "An end-to-end AI/ML workforce analytics platform ..." \
+  --source . --remote origin --push
+```
+
+**What:** Uses the GitHub CLI to create the public repository on GitHub, set its description, add it as the `origin` remote, and push the local `main` branch — all in one step.
+**Why:** Faster and less error-prone than creating the repo on the website and then running `git remote add` + `git push` manually.
+
+For later changes:
+
+```zsh
+git add <files>
+git commit -m "Describe the change"
+git push
+```
+
+`main` tracks `origin/main`, so a plain `git push` is enough.
+
+---
+
+## Quick start on a new machine
+
+```zsh
+git clone https://github.com/anisur-rahman/hrflow-ai-ml-fastapi-react.git
+cd hrflow-ai-ml-fastapi-react
+uv python install 3.12     # if Python 3.12 isn't installed yet
+uv sync                    # creates .venv and installs all dependencies
+source .venv/bin/activate  # optional — or prefix commands with `uv run`
+```

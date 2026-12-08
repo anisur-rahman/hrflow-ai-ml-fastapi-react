@@ -362,6 +362,8 @@ hrflow-ai-ml-fastapi-react/
 └── README.md                  # Project documentation
 ```
 
+Every command used to set up the project, with an explanation of why it was run, is documented in [docs/setup-commands.md](docs/setup-commands.md).
+
 ## 9. Planned REST API Endpoints
 
 | Method | Endpoint | Description |
