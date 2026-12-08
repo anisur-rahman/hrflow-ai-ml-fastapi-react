@@ -303,7 +303,66 @@ Evidently AI, Prometheus, Grafana, Amazon CloudWatch
 - End-to-End Testing
 - Model Validation Testing
 
-## 8. Planned REST API Endpoints
+## 8. Project Structure
+
+The project is organized as a monorepo: the frontend, backend, machine learning code, MLOps tooling and infrastructure all live in this single repository.
+
+```text
+hrflow-ai-ml-fastapi-react/
+├── frontend/                  # React.js + TypeScript (Vite) web application
+│
+├── backend/                   # FastAPI application
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── v1/            # Versioned REST API routes (/api/v1/...)
+│   │   ├── core/              # Configuration, settings, logging, security
+│   │   ├── schemas/           # Pydantic request and response models
+│   │   ├── services/          # Business logic between routes and models
+│   │   └── inference/         # Model loading and prediction logic
+│   └── tests/                 # Backend unit and integration tests (Pytest)
+│
+├── machine_learning/          # Classical ML (Scikit-learn, XGBoost)
+│   ├── preprocessing/         # Data cleaning and feature engineering
+│   ├── training/              # Model training scripts
+│   ├── evaluation/            # Metrics, model comparison, quality gates
+│   └── pipelines/             # End-to-end reproducible training pipelines
+│
+├── deep_learning/             # Deep learning and NLP (PyTorch, Hugging Face)
+│   ├── sentiment/             # Employee feedback sentiment analysis
+│   ├── resume/                # Resume classification
+│   └── recommendation/        # Embedding-based training recommendations
+│
+├── data/                      # Datasets (versioned with DVC)
+│   ├── raw/                   # Original, unmodified source data
+│   ├── processed/             # Cleaned, model-ready data
+│   └── synthetic/             # Generated synthetic workforce datasets
+│
+├── models/                    # Trained and serialized model artifacts
+├── notebooks/                 # Jupyter notebooks for EDA and experiments
+├── scripts/                   # Utility scripts (data generation, automation)
+│
+├── mlops/                     # MLOps and observability tooling
+│   ├── mlflow/                # Experiment tracking and model registry
+│   ├── monitoring/            # Data drift and model monitoring (Evidently AI)
+│   ├── prometheus/            # Prometheus metrics configuration
+│   └── grafana/               # Grafana dashboards
+│
+├── infrastructure/
+│   └── terraform/             # AWS infrastructure as code
+│
+├── .github/
+│   └── workflows/             # GitHub Actions CI/CD pipelines
+│
+├── docs/                      # Architecture diagrams and technical documentation
+│
+├── main.py                    # Project entry point (placeholder)
+├── pyproject.toml             # Python project metadata and dependencies (uv)
+├── uv.lock                    # Locked dependency versions for reproducible installs
+├── .python-version            # Pinned Python version (3.12)
+└── README.md                  # Project documentation
+```
+
+## 9. Planned REST API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -322,7 +381,7 @@ Evidently AI, Prometheus, Grafana, Amazon CloudWatch
 | POST | /api/v1/explain/salary | Salary prediction explanation |
 | GET | /metrics | Prometheus application metrics |
 
-## 9. Three-Month Development Roadmap
+## 10. Three-Month Development Roadmap
 
 ### Month 1 – AI/ML and Full-Stack Foundation
 
@@ -351,7 +410,7 @@ Evidently AI, Prometheus, Grafana, Amazon CloudWatch
 
 **Milestone:** Cloud-deployed and monitored portfolio application demonstrating the complete AI/ML lifecycle.
 
-## 10. Machine Learning Lifecycle
+## 11. Machine Learning Lifecycle
 
 1. Generate or collect datasets.
 2. Validate data quality.
@@ -374,7 +433,7 @@ Evidently AI, Prometheus, Grafana, Amazon CloudWatch
 19. Monitor application and model behavior.
 20. Evaluate drift and initiate controlled retraining when justified.
 
-## 11. Security and Responsible AI
+## 12. Security and Responsible AI
 
 The project will incorporate:
 
@@ -392,7 +451,7 @@ The project will incorporate:
 
 This project is intended for educational and portfolio purposes. It is not designed to make automated hiring, termination, promotion, or compensation decisions.
 
-## 12. Expected Project Deliverables
+## 13. Expected Project Deliverables
 
 - Complete React.js frontend application
 - FastAPI backend and documented REST endpoints
@@ -415,7 +474,7 @@ This project is intended for educational and portfolio purposes. It is not desig
 - Deployment and rollback runbooks
 - Final project demonstration
 
-## 13. Learning Objectives
+## 14. Learning Objectives
 
 This project is part of my professional development and transition toward AI Engineering, Machine Learning Engineering, and MLOps.
 
@@ -423,7 +482,7 @@ It combines my enterprise software development experience with modern AI/ML tech
 
 My objective is to gain practical, end-to-end experience building, deploying, monitoring, and maintaining intelligent applications rather than focusing exclusively on model development.
 
-## 14. Project Status
+## 15. Project Status
 
 The project is currently under active development as part of a structured three-month learning and implementation roadmap.
 
@@ -431,7 +490,7 @@ Features, architecture documentation, source code, experiments, and deployment c
 
 **Target Completion: March 2027**
 
-## 15. Author
+## 16. Author
 
 **Md Anisur Rahman**
 
