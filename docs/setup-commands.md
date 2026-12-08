@@ -18,6 +18,7 @@ A record of every command used to set up this project, in order, with an explana
 12. [Sync the environment](#12-sync-the-environment)
 13. [Commit and publish to GitHub](#13-commit-and-publish-to-github)
 14. [Configure VS Code](#14-configure-vs-code)
+15. [Write and run the first Python program](#15-write-and-run-the-first-python-program)
 - [Quick start on a new machine](#quick-start-on-a-new-machine)
 
 ---
@@ -381,6 +382,142 @@ It isn't strictly required: selecting the interpreter (above) is enough to make 
 Two of the settings don't do much on their own: `python.terminal.activateEnvironment: true` is already VS Code's default, and the Python extension usually detects a `.venv` folder in the project by itself. They're included to make the setup explicit rather than depending on defaults.
 
 **In short:** selecting the interpreter is a one-time click that only applies on your machine. The settings file is the shared version for every machine, and it also turns on format-on-save with Ruff.
+
+---
+
+## 15. Write and run the first Python program
+
+### Replace `main.py`
+
+`uv init` generated a "Hello" placeholder in `main.py`. It was replaced with a small workforce analytics program that uses five fictional employees (no database needed):
+
+```python
+import numpy as np
+import pandas as pd
+
+
+def main():
+    employees = {
+        "employee": [
+            "Employee A",
+            "Employee B",
+            "Employee C",
+            "Employee D",
+            "Employee E"
+        ],
+        "department": [
+            "IT",
+            "HR",
+            "IT",
+            "Finance",
+            "IT"
+        ],
+        "experience": [2, 5, 8, 10, 12],
+        "salary": [
+            60000,
+            75000,
+            95000,
+            110000,
+            130000
+        ]
+    }
+
+    df = pd.DataFrame(employees)
+
+    print("=" * 50)
+    print("HRFlow AI - Workforce Analytics Platform")
+    print("=" * 50)
+
+    print("\nEmployee Dataset:")
+    print(df)
+
+    print("\nTotal Employees:", len(df))
+
+    print(
+        "Average Salary:",
+        np.mean(df["salary"])
+    )
+
+    print(
+        "Highest Salary:",
+        df["salary"].max()
+    )
+
+    print(
+        "Average Experience:",
+        df["experience"].mean()
+    )
+
+    print("\nAverage Salary by Department:")
+    print(
+        df.groupby("department")["salary"].mean()
+    )
+
+
+if __name__ == "__main__":
+    main()
+```
+
+**What each part does:**
+
+| Code | Purpose |
+|---|---|
+| `import numpy as np` / `import pandas as pd` | Load the two libraries under their standard short names |
+| `employees = {...}` | The data: a dictionary where each key is a column name and each value is that column's list of values |
+| `pd.DataFrame(employees)` | Turns the dictionary into a DataFrame, a table with rows and named columns |
+| `len(df)` | Number of rows (employees) |
+| `np.mean(df["salary"])` | Average salary, using NumPy |
+| `df["salary"].max()` | Highest salary, using a pandas method |
+| `df["experience"].mean()` | Average years of experience |
+| `df.groupby("department")["salary"].mean()` | Splits the rows by department and averages salary within each one |
+| `if __name__ == "__main__":` | Runs `main()` only when the file is run directly, not when another file imports it |
+
+**Why:** A first check that the environment works end to end: Python 3.12, the `.venv`, NumPy and pandas. It also introduces the DataFrame, which most of the project's ML code will be built on.
+
+### Run it
+
+```zsh
+uv run python main.py
+```
+
+**What:** Runs `main.py` with the project's `.venv` Python. `uv run` doesn't need the environment to be activated.
+
+**Output:**
+
+```text
+==================================================
+HRFlow AI - Workforce Analytics Platform
+==================================================
+
+Employee Dataset:
+     employee department  experience  salary
+0  Employee A         IT           2   60000
+1  Employee B         HR           5   75000
+2  Employee C         IT           8   95000
+3  Employee D    Finance          10  110000
+4  Employee E         IT          12  130000
+
+Total Employees: 5
+Average Salary: 94000.0
+Highest Salary: 130000
+Average Experience: 7.4
+
+Average Salary by Department:
+department
+Finance    110000.0
+HR          75000.0
+IT          95000.0
+Name: salary, dtype: float64
+```
+
+The numbers `0`–`4` on the left are the DataFrame's **index** (row labels), which pandas adds automatically. IT's average is (60,000 + 95,000 + 130,000) ÷ 3 = 95,000.
+
+The last result has two extra lines that are normal:
+
+- **`department`** above the results is the name of the column the data was grouped by.
+- **`Name: salary, dtype: float64`** is the summary pandas prints under a single column of results (a *Series*). It says the column is `salary` and the values are decimal numbers.
+
+To hide both, print `df.groupby("department")["salary"].mean().to_string(header=False)` instead.
 
 ---
 
