@@ -105,6 +105,8 @@ HRFlow AI aims to explore these challenges by combining predictive analytics, ma
 
 ## 6. System Architecture
 
+![HRFlow AI system architecture: React frontend, FastAPI backend, ML/DL/NLP models, model artifact storage, offline training pipeline, and MLOps/DevSecOps infrastructure on AWS](docs/images/hrflow-ai-architecture.png)
+
 **Presentation Layer**
 
 React.js, TypeScript, Vite, Material UI, Recharts
