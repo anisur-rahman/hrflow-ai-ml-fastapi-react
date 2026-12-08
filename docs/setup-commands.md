@@ -569,7 +569,7 @@ The `.github/workflows/.gitkeep` placeholder was deleted, since the folder now h
 
 > **Note:** `astral-sh/setup-uv` only publishes exact version tags (like `v10.4.2`), not short major tags like `v10`. The first push used `@v10` and failed with *"Unable to resolve action `astral-sh/setup-uv@v10`"*. `actions/checkout` does publish `v7`.
 
-**Why only lint for now:** `ruff format --check` isn't included because `main.py` isn't in Ruff's format style yet, and Pytest isn't included because there are no tests yet (Pytest fails when it finds no tests). Both can be added later; the full CI/CD pipeline is planned for Week 9.
+**Why only lint for now:** `ruff format --check` wasn't included because `main.py` wasn't in Ruff's format style yet (it is now, after [section 19](#19-run-the-first-quality-checks)), and Pytest isn't included because there are no tests yet (Pytest fails when it finds no tests). Both can be added later; the full CI/CD pipeline is planned for Week 9.
 
 ### Push and watch the run
 
@@ -655,7 +655,7 @@ Check that the top-right corner of the notebook shows **Python (HRFlow AI)**. If
 - **Numbered prefix (`01_`):** notebooks sort in the order they were written, so the learning path reads like chapters.
 - **The project kernel:** the notebook runs on the project's Python 3.12 and packages. The kernel is saved in the notebook file, so it uses the same kernel the next time it opens.
 
-> The notebook was created with an empty first cell. Commit it once it has content.
+> The notebook was created with an empty first cell and committed once it had content (see [section 19](#19-run-the-first-quality-checks)).
 
 #### Creating it in VS Code instead
 

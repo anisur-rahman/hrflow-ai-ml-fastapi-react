@@ -359,7 +359,7 @@ hrflow-ai-ml-fastapi-react/
 │   └── synthetic/             # Generated synthetic workforce datasets
 │
 ├── models/                    # Trained and serialized model artifacts
-├── notebooks/                 # Jupyter notebooks for EDA and experiments
+├── notebooks/                 # Jupyter notebooks for EDA and experiments (01_python_environment.ipynb)
 ├── scripts/                   # Utility scripts (data generation, automation)
 │
 ├── mlops/                     # MLOps and observability tooling
@@ -375,8 +375,9 @@ hrflow-ai-ml-fastapi-react/
 │   └── workflows/             # GitHub Actions CI/CD pipelines
 │
 ├── docs/                      # Architecture diagrams and technical documentation
+├── .vscode/                   # Shared VS Code workspace settings
 │
-├── main.py                    # Project entry point (placeholder)
+├── main.py                    # First workforce analytics program (NumPy + pandas)
 ├── pyproject.toml             # Python project metadata and dependencies (uv)
 ├── uv.lock                    # Locked dependency versions for reproducible installs
 ├── .python-version            # Pinned Python version (3.12)
