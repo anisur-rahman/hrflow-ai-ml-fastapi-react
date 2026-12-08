@@ -652,6 +652,32 @@ uv run jupyter lab
 **What:** Starts the JupyterLab server and opens it in the browser. It keeps running until you stop it with **Ctrl+C** in the terminal.
 **Why:** This is where the project's exploration notebooks (in `notebooks/`) are written. When creating a notebook, select the **Python (HRFlow AI)** kernel.
 
+Only one JupyterLab server is needed per project. To see which ones are running (and their URLs with login tokens), or to stop one:
+
+```zsh
+uv run jupyter server list
+uv run jupyter server stop 8888   # stop the server on port 8888
+```
+
+If port 8888 is already taken, a second `jupyter lab` starts on 8889 instead, which usually means one is already running.
+
+### Create the first notebook
+
+Create `notebooks/01_python_environment.ipynb`:
+
+1. In JupyterLab's file browser (left sidebar), open the `notebooks/` folder.
+2. Choose **File → New → Notebook** and select the **Python (HRFlow AI)** kernel.
+3. Right-click the new `Untitled.ipynb` → **Rename** → `01_python_environment.ipynb`.
+
+Check that the top-right corner of the notebook shows **Python (HRFlow AI)**. If not, click it and choose that kernel.
+
+**Why:**
+- **In `notebooks/`:** keeps exploration work separate from application code (`backend/`, `machine_learning/`).
+- **Numbered prefix (`01_`):** notebooks sort in the order they were written, so the learning path reads like chapters.
+- **The project kernel:** the notebook runs on the project's Python 3.12 and packages. The kernel is saved in the notebook file, so it uses the same kernel the next time it opens.
+
+> The notebook was created with an empty first cell. Commit it once it has content.
+
 ---
 
 ## Quick start on a new machine
