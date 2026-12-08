@@ -329,9 +329,46 @@ Installing an extension that's already installed does nothing. To update one to 
 
 ### Select the project's Python interpreter
 
-In VS Code: **Cmd+Shift+P → Python: Select Interpreter → `.venv/bin/python`** (Python 3.12.12).
+1. Press **Cmd+Shift+P**.
+2. Search for **Python: Select Interpreter**.
+3. Select the interpreter inside `.venv` (`.venv/bin/python`, Python 3.12.12).
+4. Open a new VS Code terminal.
+5. Run `which python` to verify. It should print the project's `.venv/bin/python` path.
 
 **Why:** Otherwise VS Code may use Conda's Python 3.13, which doesn't have the project's packages, so imports show as errors and notebooks run in the wrong environment. Choosing `.venv` also means new VS Code terminals activate it automatically.
+
+### Create workspace settings
+
+```zsh
+mkdir -p .vscode
+```
+
+Then create `.vscode/settings.json`:
+
+```json
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "editor.formatOnSave": true,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff"
+  },
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  }
+}
+```
+
+| Setting | Why |
+|---|---|
+| `python.defaultInterpreterPath` | Uses the project's `.venv` Python by default, so you don't have to select it by hand on each machine |
+| `python.terminal.activateEnvironment` | Activates `.venv` automatically in every new VS Code terminal |
+| `editor.formatOnSave` | Formats files every time you save, so the code style stays consistent |
+| `[python]` → `editor.defaultFormatter` | Uses Ruff to format Python files |
+| `files.exclude` | Hides Python's `__pycache__` and Pytest's `.pytest_cache` folders from the file explorer |
+
+**Why a workspace file:** Settings in `.vscode/settings.json` apply only to this project and are committed to Git, so anyone who opens the repository in VS Code gets the same setup.
 
 ---
 
