@@ -20,3 +20,7 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks often import libraries in the first cell before later cells use them
+"*.ipynb" = ["F401"]

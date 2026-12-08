@@ -9,23 +9,11 @@ def main():
             "Employee B",
             "Employee C",
             "Employee D",
-            "Employee E"
+            "Employee E",
         ],
-        "department": [
-            "IT",
-            "HR",
-            "IT",
-            "Finance",
-            "IT"
-        ],
+        "department": ["IT", "HR", "IT", "Finance", "IT"],
         "experience": [2, 5, 8, 10, 12],
-        "salary": [
-            60000,
-            75000,
-            95000,
-            110000,
-            130000
-        ]
+        "salary": [60000, 75000, 95000, 110000, 130000],
     }
 
     df = pd.DataFrame(employees)
@@ -39,25 +27,14 @@ def main():
 
     print("\nTotal Employees:", len(df))
 
-    print(
-        "Average Salary:",
-        np.mean(df["salary"])
-    )
+    print("Average Salary:", np.mean(df["salary"]))
 
-    print(
-        "Highest Salary:",
-        df["salary"].max()
-    )
+    print("Highest Salary:", df["salary"].max())
 
-    print(
-        "Average Experience:",
-        df["experience"].mean()
-    )
+    print("Average Experience:", df["experience"].mean())
 
     print("\nAverage Salary by Department:")
-    print(
-        df.groupby("department")["salary"].mean()
-    )
+    print(df.groupby("department")["salary"].mean())
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@ A record of every command used to set up this project, in order, with an explana
 16. [Add a Ruff lint workflow (GitHub Actions)](#16-add-a-ruff-lint-workflow-github-actions)
 17. [Set up JupyterLab](#17-set-up-jupyterlab)
 18. [Update .gitignore](#18-update-gitignore)
+19. [Run the first quality checks](#19-run-the-first-quality-checks)
 - [Quick start on a new machine](#quick-start-on-a-new-machine)
 
 ---
@@ -406,23 +407,11 @@ def main():
             "Employee B",
             "Employee C",
             "Employee D",
-            "Employee E"
+            "Employee E",
         ],
-        "department": [
-            "IT",
-            "HR",
-            "IT",
-            "Finance",
-            "IT"
-        ],
+        "department": ["IT", "HR", "IT", "Finance", "IT"],
         "experience": [2, 5, 8, 10, 12],
-        "salary": [
-            60000,
-            75000,
-            95000,
-            110000,
-            130000
-        ]
+        "salary": [60000, 75000, 95000, 110000, 130000],
     }
 
     df = pd.DataFrame(employees)
@@ -436,25 +425,14 @@ def main():
 
     print("\nTotal Employees:", len(df))
 
-    print(
-        "Average Salary:",
-        np.mean(df["salary"])
-    )
+    print("Average Salary:", np.mean(df["salary"]))
 
-    print(
-        "Highest Salary:",
-        df["salary"].max()
-    )
+    print("Highest Salary:", df["salary"].max())
 
-    print(
-        "Average Experience:",
-        df["experience"].mean()
-    )
+    print("Average Experience:", df["experience"].mean())
 
     print("\nAverage Salary by Department:")
-    print(
-        df.groupby("department")["salary"].mean()
-    )
+    print(df.groupby("department")["salary"].mean())
 
 
 if __name__ == "__main__":
@@ -785,3 +763,77 @@ uv python install 3.12     # if Python 3.12 isn't installed yet
 uv sync                    # creates .venv and installs all dependencies
 source .venv/bin/activate  # optional — or prefix commands with `uv run`
 ```
+
+---
+
+## 19. Run the first quality checks
+
+### Check the code
+
+```zsh
+uv run ruff check .
+```
+
+**What:** Lints every Python file **and notebook** in the project for errors and bad patterns.
+**Why:** Catches bugs and style problems early. It found 3 issues, all in `notebooks/01_python_environment.ipynb`:
+
+| Code | Meaning |
+|---|---|
+| `I001` | Import block is un-sorted (Ruff sorts imports alphabetically: `matplotlib`, `numpy`, `pandas`) |
+| `F401` ×2 | `numpy` and `pandas` are imported but not used yet |
+
+**Fix:**
+
+- **`F401` in notebooks is ignored on purpose.** Notebooks usually import libraries in the first cell before later cells use them, so this rule only gives false alarms there. Added to `pyproject.toml`:
+
+  ```toml
+  [tool.ruff.lint.per-file-ignores]
+  # Notebooks often import libraries in the first cell before later cells use them
+  "*.ipynb" = ["F401"]
+  ```
+
+  The rule still applies to all `.py` files, where an unused import is a real mistake.
+
+- **`I001` was auto-fixed:**
+
+  ```zsh
+  uv run ruff check --fix .
+  ```
+
+  `--fix` applies the fixes Ruff marks as safe (`[*]` in its output). Here it only reordered the imports.
+
+Without this, the Lint workflow on GitHub would fail as soon as the notebook was pushed.
+
+### Format the code
+
+```zsh
+uv run ruff format .
+```
+
+**What:** Rewrites files into Ruff's standard style (like the Black formatter): consistent quotes, spacing, line breaks and trailing commas.
+**Why:** Everyone's code looks the same, so diffs only show real changes. It reformatted 2 files:
+
+- **`main.py`:** short lists and `print(...)` calls that fit within 88 characters were joined onto one line, and trailing commas were added to multi-line lists.
+- **`docs/setup-commands.md`:** Ruff also formats Python code blocks inside Markdown, so the `main.py` example in [section 15](#15-write-and-run-the-first-python-program) was updated to match.
+
+To check formatting without changing anything (useful in CI), run `uv run ruff format --check .`.
+
+### Run the application again
+
+```zsh
+uv run python main.py
+```
+
+**Why:** Formatting should never change behavior. The output was identical to before.
+
+### Commit the changes
+
+```zsh
+git add main.py pyproject.toml docs/setup-commands.md notebooks/01_python_environment.ipynb
+git commit -m "Configure Python code quality tools"
+git push origin main
+```
+
+**Why specific files instead of `git add .`:** `git add .` stages everything in the folder. Naming the files makes sure nothing unexpected is committed. If there's nothing to commit, Git says `nothing to commit, working tree clean`.
+
+The notebook was committed here for the first time, now that it has content. The plot it creates is saved inside the notebook file, so it's visible on GitHub.
